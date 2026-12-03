@@ -1,7 +1,7 @@
-name: Snappy SF10 x86-64 comparison
+name: Snappy fallback SF10 x86-64 comparison
 on:
   push:
-    branches: [test/snappy-x86-c2-sf10]
+    branches: [test/snappy-adaptive-c2]
 permissions:
   contents: read
 jobs:
@@ -22,11 +22,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/result" "$RUNNER_TEMP/build"
           test "$(uname -m)" = x86_64
           { uname -a; lscpu; java -version; free -h; df -h .; } 2>&1 | tee "$RUNNER_TEMP/result/machine.log"
-      - name: Compile three pinned Uni revisions
+      - name: Compile four pinned Uni revisions
         run: |
           curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/scala-sbt/sbt-launch/2.1.2/sbt-launch-2.1.2.jar -o "$RUNNER_TEMP/launcher.jar"
           curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/3.9.0/scala-library-3.9.0.jar -o "$RUNNER_TEMP/build/scala.jar"
           SBT_LAUNCHER="$RUNNER_TEMP/launcher.jar" python3 examples/snappy-x86-bench/build.py "$RUNNER_TEMP/build"
+      - name: Check offsets, truncations and a page that changes tag pattern
+        run: python3 examples/snappy-x86-bench/rare.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/result/rare"
       - name: Generate TPC-H and TPC-DS SF10
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -45,4 +47,5 @@ jobs:
             ${{ runner.temp }}/result/**/*.log
             ${{ runner.temp }}/result/**/*.xml
             ${{ runner.temp }}/result/summary.*
+            ${{ runner.temp }}/result/rare/summary.json
           retention-days: 30

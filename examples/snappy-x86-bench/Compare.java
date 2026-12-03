@@ -89,7 +89,7 @@ public class Compare {
                 throw new AssertionError("wrong Uni build: " + dir + " " + type);
         }
         boolean words = loader.getResource("wvlet/uni/io/codec/SnappyWordLoop$.class") != null;
-        if (words != dir.equals("pr2")) throw new AssertionError("wrong packaged decoder for " + dir);
+        if (words != (dir.equals("pr2") || dir.equals("pr3"))) throw new AssertionError("wrong packaged decoder for " + dir);
         var available = loader.loadClass("wvlet.uni.io.codec.SnappyJava").getDeclaredField("available");
         available.setAccessible(true);
         if (loader.getResource("org/xerial/snappy/Snappy.class") != null || available.getBoolean(null))
