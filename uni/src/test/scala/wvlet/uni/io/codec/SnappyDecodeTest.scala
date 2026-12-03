@@ -127,8 +127,8 @@ class SnappyDecodeTest extends UniTest:
 
   test("random runs of short tags decode the same into a clean and a dirty buffer") {
     // The JVM's loop takes literals of up to 6 bytes and copies of up to 16 with an offset of 8
-    // or more, and writes up to 24 bytes ahead of the output position; the other tags here make
-    // it leave that body and come back
+    // or more in its body, and writes up to 72 bytes ahead of the output position. Literals of
+    // 7-60 bytes and copies of 17-64 move as 64 bytes; the other tags make it return and come back
     for round <- 0 until 200 do
       val s = TagStream().literal(1 + rnd.nextInt(40))
       for _ <- 0 until rnd.nextInt(400) do
