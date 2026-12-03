@@ -12,9 +12,8 @@ private[uni] object Snappy:
     * Decodes into `out(0)` to `out(expectedSize - 1)`, so a caller can reuse one buffer for many
     * pages. `out` may be longer than `expectedSize`; bytes past it are left as they were.
     *
-    * On the JVM, when the application has snappy-java on its classpath and its native library
-    * loads, the native decoder does the work: it is about 1.5x faster than [[decodeInto]], which C2
-    * can't match on one stream (PR #1187).
+    * On the JVM, this uses snappy-java when its native library loads. Otherwise it calls
+    * [[decodeInto]].
     */
   def decompressInto(
       src: Array[Byte],
