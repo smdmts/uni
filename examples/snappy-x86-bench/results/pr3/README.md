@@ -1,4 +1,4 @@
-# Snappy page decoder measurements for PR #3
+# Snappy page decoder measurements
 
 The four columns of the comparison are main (`625ffd91`), PR #1 (`e05d955b`), closed PR #2 (`aecb3d5a`), and PR #3 (`aefe4678`). The platform-specific class loaders in `../../Compare.java` load the original build of each revision. Both machines used OpenJDK 25.0.1 with HotSpot C2 and DuckDB 1.4.3. All measurements used a single stream with snappy-java absent.
 
