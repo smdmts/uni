@@ -126,9 +126,6 @@ class SnappyDecodeTest extends UniTest:
   }
 
   test("random runs of short tags decode the same into a clean and a dirty buffer") {
-    // The JVM's loop takes literals of up to 6 bytes and copies of up to 16 with an offset of 8
-    // or more in its body, and writes up to 72 bytes ahead of the output position. Literals of
-    // 7-60 bytes and copies of 17-64 move as 64 bytes; the other tags make it return and come back
     for round <- 0 until 200 do
       val s = TagStream().literal(1 + rnd.nextInt(40))
       for _ <- 0 until rnd.nextInt(400) do
@@ -138,7 +135,6 @@ class SnappyDecodeTest extends UniTest:
           case 3 =>
             s.literal(1 + rnd.nextInt(70))
           case 4 =>
-            // A close offset, which repeats a pattern
             s.copy(1 + rnd.nextInt(s.out.length.min(16)), 1 + rnd.nextInt(64), 2)
           case 5 =>
             s.copy(1 + rnd.nextInt(s.out.length), 1 + rnd.nextInt(64), 4)
@@ -172,16 +168,16 @@ class SnappyDecodeTest extends UniTest:
       (message, bad) <- copies
       tagsBefore     <- 0 to 40
     do
-      val s = TagStream().literal(30)
+      // Short literals in the JVM loop read from 256 bytes back.
+      val s = TagStream().literal(256)
       for i <- 0 until tagsBefore do
         if i % 3 == 0 then
           s.literal(1 + i % 6)
         else
           s.copy(8 + i, 4 + i % 8, 1 + i % 2)
       s.raw(bad(s.out.length), 4)
-      // More output after it, so the bad copy is far enough from the end of the input and of the
-      // output for the JVM's loop to reach it
-      s.literal(40)
+      // Keep the bad tag inside the fast loop's input and output margins.
+      s.literal(80)
       val c = s.bytes
       val e = intercept[CodecException] {
         Snappy.decode(c, 0, c.length, s.out.length + 4)
