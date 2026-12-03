@@ -1,5 +1,5 @@
 from pathlib import Path
-import duckdb, sys, shutil
+import duckdb, gzip, sys, shutil, subprocess
 target=Path(sys.argv[1]).resolve()
 target.mkdir(exist_ok=True,parents=True)
 assert duckdb.__version__=='1.4.3'
@@ -10,9 +10,14 @@ for ext,fun,tables in sets:
     with duckdb.connect(str(db)) as conn:
         conn.execute("SET threads=3")
         conn.execute("SET memory_limit='3GB'")
-        conn.execute("SET custom_extension_repository='https://extensions.duckdb.org'")
-        conn.execute('INSTALL '+ext)
-        conn.execute('LOAD '+ext)
+        platform=conn.execute('PRAGMA platform').fetchone()[0]
+        extension=target/(ext+'.duckdb_extension')
+        archive=extension.with_suffix('.gz')
+        url=f'https://extensions.duckdb.org/v{duckdb.__version__}/{platform}/{extension.name}.gz'
+        subprocess.run(['curl','-fsSL','--retry','4',url,'-o',archive],check=True)
+        with gzip.open(archive,'rb') as source, extension.open('wb') as destination:
+            shutil.copyfileobj(source,destination)
+        conn.execute(f"LOAD '{extension}'")
         print('Generating', ext, 'SF10',flush=True)
         conn.execute(f'CALL {fun}(sf=10)')
         for name,count in tables.items():
