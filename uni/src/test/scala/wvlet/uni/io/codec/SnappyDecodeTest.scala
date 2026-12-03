@@ -125,6 +125,56 @@ class SnappyDecodeTest extends UniTest:
     out.drop(n).forall(_ == 0x5a.toByte) shouldBe true
   }
 
+  test("eight-byte literal/copy pairs can refer back into the current group") {
+    for
+      literalBytes <- 1 to 2
+      form         <- 1 to 2
+    do
+      val s   = TagStream().literal(2304)
+      val far =
+        if form == 1 then
+          513
+        else
+          2049
+      for _ <- 0 until 72 do
+        s.literal(literalBytes).copy(far, 8 - literalBytes, form)
+      for distance <- Seq(32, 24, 16, 8, 7, 1) do
+        s.literal(literalBytes).copy(distance, 8 - literalBytes, form)
+      s.literal(75).copy(5, 47, 4)
+      for _ <- 0 until 9 do
+        s.literal(3 - literalBytes).copy(511, 5 + literalBytes, 3 - form)
+      val encoded = s.bytes
+      val padded  = Array.fill[Byte](3)(-1) ++ encoded ++ Array.fill[Byte](16)(-1)
+      val out     = Array.fill[Byte](s.out.length + 16)(0x5a)
+      Snappy.decodeInto(padded, 3, encoded.length, out, s.out.length)
+      out.take(s.out.length).toSeq shouldBe s.out.toSeq
+      out.drop(s.out.length).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
+  }
+
+  test("rejects an invalid copy inside a run of eight-byte pairs") {
+    for lane <- 0 until 4 do
+      val s = TagStream().literal(256)
+      for _ <- 0 until 72 + lane do
+        s.literal(2).copy(128, 6, 1)
+      s.literal(2).raw(Array[Byte](9, 0), 6).literal(80)
+      val c = s.bytes
+      val e = intercept[CodecException] {
+        Snappy.decode(c, 0, c.length, s.out.length + 6)
+      }
+      e.getMessage shouldContain "copy offset 0 "
+  }
+
+  test("a trailing word pair cannot use offset bytes beyond the input slice") {
+    val s = TagStream().literal(256)
+    for _ <- 0 until 80 do
+      s.literal(1).copy(160, 7, 2)
+    val c = s.bytes
+    val e = intercept[CodecException] {
+      Snappy.decode(c, 0, c.length - 1, s.out.length)
+    }
+    e.getMessage shouldContain "input ends early"
+  }
+
   test("random runs of short tags decode the same into a clean and a dirty buffer") {
     for round <- 0 until 200 do
       val s = TagStream().literal(1 + rnd.nextInt(40))

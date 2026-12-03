@@ -54,6 +54,13 @@ final class SnappyLoop {
 
   /** Returns the first unconsumed tag's input position (high 32 bits) and output position (low 32). */
   static long run(byte[] src, int ip, int end, byte[] out, int op, int limit) {
+    if (op == 0 && src != out && SnappyWordLoop.prefersWords(src, ip, end)) {
+      return SnappyWordLoop.decode(src, ip, end, out, limit);
+    }
+    return runTags(src, ip, end, out, op, limit);
+  }
+
+  private static long runTags(byte[] src, int ip, int end, byte[] out, int op, int limit) {
     final int ipLimit = end - INPUT_MARGIN;
     final int opLimit = limit - OUTPUT_MARGIN;
     while (ip <= ipLimit && op <= opLimit) {

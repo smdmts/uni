@@ -170,7 +170,7 @@ private[uni] object Snappy:
     * against `limit`. Returns the input position after the tag in the high 32 bits and the output
     * position in the low 32.
     */
-  private def checkedTag(
+  private[codec] def checkedTag(
       src: Array[Byte],
       start: Int,
       end: Int,
