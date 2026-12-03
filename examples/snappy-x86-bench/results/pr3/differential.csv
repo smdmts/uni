@@ -1,0 +1,6 @@
+group,cases,both_success,both_threw,status_diff,exception_diff,success_buffer_diff,failure_buffer_diff,guard_violation,oracle_violation,pre_error_prefix_violation
+valid,100000,100000,0,0,0,0,0,0,0,0
+mutated,100000,17073,82927,0,0,0,0,0,0,0
+bad_offset,100000,0,100000,0,0,0,0,0,0,0
+disjoint_shared_array,12500,12500,0,0,0,0,0,0,0,0
+overlapping_arrays,6184,4131,2053,0,0,0,0,0,0,0

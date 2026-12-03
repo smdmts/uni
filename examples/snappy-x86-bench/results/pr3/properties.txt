@@ -1,0 +1,23 @@
+main: native dispatch false
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+passed 100000 valid, 100000 mutated (83044 rejected), 65536 boundary patterns; 32-byte guards checked
+main: native dispatch false
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+word sequences: 7680 checked, 1024 rejected
+pr1: native dispatch false
+pr3: native dispatch false
+word sequences: 7680 checked, 1024 rejected
+different full buffers after rejected pairs: 512 / 1024
+pr1: native dispatch false
+pr3: native dispatch false
+group,cases,both_success,both_threw,status_diff,exception_diff,success_buffer_diff,failure_buffer_diff,guard_violation,oracle_violation,pre_error_prefix_violation
+valid,100000,100000,0,0,0,0,0,0,0,0
+mutated,100000,17073,82927,0,0,0,0,0,0,0
+bad_offset,100000,0,100000,0,0,0,0,0,0,0
+disjoint_shared_array,12500,12500,0,0,0,0,0,0,0,0
+overlapping_arrays,6184,4131,2053,0,0,0,0,0,0,0
+100000 generated streams, 20 fixed seeds,

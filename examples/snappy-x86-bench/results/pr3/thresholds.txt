@@ -1,0 +1,2 @@
+orders.o_orderkey fullPairs=14410291 budgets=[8, 16, 32, 64, 128] per-budget word pairs=[13559467, 13559467, 13559467, 13559467, 13670987] checked tags=[653557, 653661, 653869, 654285, 660496]
+part.p_partkey fullPairs=1862483 budgets=[8, 16, 32, 64, 128] per-budget word pairs=[1862483, 1862483, 1862483, 1862483, 1862483] checked tags=[21678, 21678, 21678, 21678, 21678]
