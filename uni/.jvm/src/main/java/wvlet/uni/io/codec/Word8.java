@@ -4,11 +4,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
 
-/**
- * 8-byte loads and moves on byte arrays at any offset, through a byte-array view VarHandle.
- * Written in Java so the handle is a static final constant the JIT folds, and the calls get exact
- * signatures: Scala compiles VarHandle.get with an Object return, which boxes every load.
- */
+/** Little-endian word access on byte arrays at unaligned offsets. */
 final class Word8 {
   private static final VarHandle LONGS =
       MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);

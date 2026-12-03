@@ -5,13 +5,7 @@ import java.lang.invoke.VarHandle;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-/**
- * Bulk reads of little-endian values from byte arrays, for decoding PLAIN Parquet pages. The
- * same-width reads go through a little-endian ByteBuffer view, whose bulk get copies memory when
- * the platform is little-endian; widening ints to longs goes through a byte-array view VarHandle.
- * Written in Java for the same reason as {@link Word8}: Scala boxes VarHandle.get. Callers check
- * the ranges.
- */
+/** Bulk reads for PLAIN Parquet pages. Callers check the source and destination ranges. */
 final class LittleEndian {
   private static final VarHandle INTS =
       MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
