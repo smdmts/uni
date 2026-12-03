@@ -10,8 +10,8 @@ This page owns how Uni's modules are laid out, the settings a new module needs, 
 
 ## Compiler traps
 
-- Scala compiles `VarHandle.get(arr, i)` with an `Object` result, so every load boxes, even with `.asInstanceOf[Long]`. Keep `VarHandle` access in a small Java class with exact signatures, as `uni/.jvm/src/main/java/wvlet/uni/io/codec/Word8.java` does.
-- An `inline def` must not call that Java `Word8` directly: the backend crashes with "Unknown name while collecting nested classes: ...Word8$". Call it from a plain `def`; C2 inlines it anyway.
+- For a `Long` load through a `VarHandle`, use `handle.get(bytes, i).asInstanceOf[Long]` and check the call with `javap -c`. The primitive descriptor for a byte array and an `Int` index is `([BI)J`.
+- An `inline def` must not call the Java `Word8` helper directly: the backend crashes with "Unknown name while collecting nested classes: ...Word8$". Call it from a plain `def`; C2 inlines it anyway.
 - An `inline def` must not construct a case class (or call a companion `apply`) from another package: it compiles, then fails at run time with `NoClassDefFoundError` naming the package. Route the call through a plain `def`.
 - After editing a macro, clean the project that uses it: incremental compilation keeps the old expansion in its callers.
 - In a macro, splicing a tree into a quote re-owns lambdas inside it and crashes LambdaLift (`Dependencies$NoPath`); build the call with reflection (`Ref(module).select(method).appliedToArgs(...)`). `x.isInstanceOf[T]` on an abstract `quotes.reflect` type is always true; match with its extractor.

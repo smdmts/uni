@@ -8,7 +8,8 @@ This page owns how to measure a performance change and the JVM, Native, and Scal
 - Warm the JIT for about 60 rounds; 20 rounds give misleading differences of ±10%. Check the machine's load (`uptime`) before timing, and report minimums of interleaved runs.
 - C2 inlines a method below 325 bytecodes in some JVMs and not others, so one JVM can show a 1.8x difference with a normal-looking median. Repeat a final benchmark in 6 or more JVMs, confirm with `-XX:CompileCommand=dontinline`, and include synthetic inputs as well as TPC data.
 - Benchmark Rx and other concurrent code with several threads on unrelated objects, each built on its own thread: a single-threaded run hides contention, and objects allocated together share cache lines.
-- macOS exposes no hardware counters (`asprof` `event=cycles` fails), and CPU sampling there has skid. Measure hot loops by removing pieces in the same JVM, with counters of what the loop does, before trusting a profile.
+- On macOS, record hardware counters with `xcrun xctrace record --template 'CPU Counters' --launch -- <command>`. Export per-thread metrics with `xcrun xctrace export --input <trace> --xpath '//table[@schema="CounterMetricByThread"]'`.
+- Check a suspected bottleneck by timing the loop with and without that operation in the same JVM.
 
 ## Profiling
 
@@ -20,6 +21,8 @@ This page owns how to measure a performance change and the JVM, Native, and Scal
 
 - A generic `A => Int` parameter boxes its result on every call (`Function1` is not specialized for `AnyRef` arguments); use a SAM trait.
 - `LittleEndian.view` (behind `Bytes.intsLE` and the like) wraps a `ByteBuffer` on every call. Call the bulk decoders once per page, never per short run, and measure allocation (JFR `jdk.ObjectAllocationSample`) as well as time.
-- C2 limits serial decoders whose next step depends on the current one: the pure Snappy decoder reaches about two thirds of snappy-java, which is why `Snappy` uses snappy-java when it is on the classpath. Interleaving independent streams pays in Huffman decoding (ZSTD), not in Snappy; profile before assuming the limit applies.
+- When changing the [JVM Snappy loop](../uni/.jvm/src/main/java/wvlet/uni/io/codec/SnappyLoop.java), check the compiled inner loop for stack spills and safepoint polls. A call on the uncommon path can change register allocation on the common path.
+- When vectorizing Snappy tag decoding, time a scalar version with the same tag grouping, copy routines, and fallback conditions to measure what SIMD contributes. Also time the existing decoder on the same pages to account for the cost of finding groups and emitting back-references in order.
+- Splitting a raw Snappy stream for independent decoding requires a verified tag boundary and an output position for each piece. Every copy in a piece must refer to bytes decoded within that piece. Check these conditions even at 64 KiB output boundaries.
 - For whole-row-group Parquet reads, the value buffers are reserved once per chunk, so their allocation is the cost of the output vectors; reducing it needs caller-owned output arrays.
 - TPC-H and TPC-DS data is written in key order, so page-level min/max prunes nothing in them; simulate pruning with SQL before building page skipping.
