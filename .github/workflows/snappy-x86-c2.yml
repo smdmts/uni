@@ -1,0 +1,48 @@
+name: Snappy SF10 x86-64 comparison
+on:
+  push:
+    branches: [test/snappy-x86-c2-sf10]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25.0.1'
+      - name: Identify hardware and runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/result" "$RUNNER_TEMP/build"
+          test "$(uname -m)" = x86_64
+          { uname -a; lscpu; java -version; free -h; df -h .; } 2>&1 | tee "$RUNNER_TEMP/result/machine.log"
+      - name: Compile three pinned Uni revisions
+        run: |
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/scala-sbt/sbt-launch/2.1.2/sbt-launch-2.1.2.jar -o "$RUNNER_TEMP/launcher.jar"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/scala-lang/scala-library/3.9.0/scala-library-3.9.0.jar -o "$RUNNER_TEMP/build/scala.jar"
+          SBT_LAUNCHER="$RUNNER_TEMP/launcher.jar" python3 examples/snappy-x86-bench/build.py "$RUNNER_TEMP/build"
+      - name: Generate TPC-H and TPC-DS SF10
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install duckdb==1.4.3
+          "$RUNNER_TEMP/venv/bin/python" examples/snappy-x86-bench/data.py "$RUNNER_TEMP/data"
+      - name: Compare Snappy page decompression
+        run: |
+          python3 examples/snappy-x86-bench/run.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/data" "$RUNNER_TEMP/result"
+          python3 examples/snappy-x86-bench/summary.py "$RUNNER_TEMP/result" | tee "$RUNNER_TEMP/result/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snappy-x86-evidence
+          path: |
+            ${{ runner.temp }}/result/**/*.csv
+            ${{ runner.temp }}/result/**/*.log
+            ${{ runner.temp }}/result/**/*.xml
+            ${{ runner.temp }}/result/summary.*
+          retention-days: 30
