@@ -1,0 +1,54 @@
+Apple M1 Max, Homebrew OpenJDK 25.0.1, C2, Lean 4.36.0
+
+SnappyWord: 91 theorem declarations; all dependencies passed the standard axiom gate
+EvidencePath: 5 theorem declarations; all dependencies passed the standard axiom gate
+main: native dispatch false
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+rows=24596 accepted=17528 rejected=7068 selected=9615 selectedEarlyHandOff=8321 shared=3381
+main: native dispatch false
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+passed 100000 valid, 100000 mutated (83044 rejected), 65536 boundary patterns; 32-byte guards checked
+main: native dispatch false
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+word sequences: 7680 checked, 1024 rejected
+pr1: native dispatch false
+pr3: native dispatch false
+word sequences: 7680 checked, 1024 rejected
+different full buffers after rejected pairs: 512 / 1024
+pr1: native dispatch false
+pr3: native dispatch false
+group,cases,both_success,both_threw,status_diff,exception_diff,success_buffer_diff,failure_buffer_diff,guard_violation,oracle_violation,pre_error_prefix_violation
+valid,100000,100000,0,0,0,0,0,0,0,0
+mutated,100000,17073,82927,0,0,0,0,0,0,0
+bad_offset,100000,0,100000,0,0,0,0,0,0,0
+disjoint_shared_array,12500,12500,0,0,0,0,0,0,0,0
+overlapping_arrays,6184,4131,2053,0,0,0,0,0,0,0
+100000 generated streams, 20 fixed seeds,
+main: native dispatch false
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+selected pages 16, distance probes 540656; truncated slices 5760, identical exceptions and guards
+invalid API input slice, main: java.lang.ArrayIndexOutOfBoundsException Index 9 out of bounds for length 9
+invalid API input slice, pr1: wvlet.uni.io.codec.CodecException Corrupt compressed data: Snappy: copy offset 0 is out of range
+invalid API input slice, pr2: java.lang.ArrayIndexOutOfBoundsException Index 9 out of bounds for length 9
+invalid API input slice, pr3: java.lang.ArrayIndexOutOfBoundsException Index 9 out of bounds for length 9
+15 file names and modes matched, 14 identical blobs, 1 exact README substitution; Compare.java blob matched; 10000 path probes (7527 present)
+
+Scala source mutations and first failing properties
+handoff-one-tag-early row 11: cursor
+forget-hit-reset row 11: cursor
+use-only-one-literal-byte row 11: pr3 output
+accept-cross-lane-history row 14: pr3 output
+advance-four-pairs-by-three row 11: pr3 verdict
+misread-copy2-distance row 29: pr3 output
+weaken-sampler row 6: sampler
+
+Clean PR checkout, uniJVM/testOnly *Snappy*
+40 tests, 40 passed
