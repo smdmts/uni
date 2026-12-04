@@ -1,0 +1,224 @@
+[
+  {
+    "fork": 0,
+    "mode": "real",
+    "warm_ms": 47496,
+    "rows": 14164,
+    "sha256": "d031680216503cfbf27b2104c7ce4e9217a74d2f02cea49a4760dbf613131603",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 2307,
+      "SnappyWordLoop$.shape": 2310,
+      "SnappyWordLoop$.prefersWords": 2318,
+      "SnappyLoop.copy16": 3837,
+      "SnappyLoop.copy64": 3840,
+      "SnappyLoop.run": 3873,
+      "SnappyLoop.runTags": 3919,
+      "SnappyWordLoop$.literal1Copy1": 6158,
+      "SnappyWordLoop$.literal1Copy2": 6171,
+      "SnappyWordLoop$.decode": 6179,
+      "SnappyWordLoop$.literal2Copy1": 6191,
+      "SnappyWordLoop$.literal2Copy2": 14592
+    }
+  },
+  {
+    "fork": 0,
+    "mode": "blocks",
+    "warm_ms": 606,
+    "rows": 504,
+    "sha256": "f0ba31af9be67895ad4784b84edd6514efae8262206eb7b1ab4d9536ec33c595",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 196,
+      "SnappyWordLoop$.shape": 197,
+      "SnappyWordLoop$.prefersWords": 219,
+      "SnappyLoop.copy64": 375,
+      "SnappyLoop.copy16": 379,
+      "SnappyLoop.run": 396,
+      "SnappyLoop.runTags": 406
+    }
+  },
+  {
+    "fork": 1,
+    "mode": "real",
+    "warm_ms": 32838,
+    "rows": 14164,
+    "sha256": "5de4512ce9981b7d9fbded38e8bd8b5ad9ec38b49036b04a0ac31473edd4db8e",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 1674,
+      "SnappyWordLoop$.shape": 1679,
+      "SnappyWordLoop$.prefersWords": 1686,
+      "SnappyLoop.copy16": 2699,
+      "SnappyLoop.copy64": 2701,
+      "SnappyLoop.runTags": 2728,
+      "SnappyLoop.run": 2762,
+      "SnappyWordLoop$.literal1Copy1": 2913,
+      "SnappyWordLoop$.literal1Copy2": 3027,
+      "SnappyWordLoop$.decode": 3103,
+      "SnappyWordLoop$.literal2Copy1": 3308,
+      "SnappyWordLoop$.literal2Copy2": 8738
+    }
+  },
+  {
+    "fork": 1,
+    "mode": "blocks",
+    "warm_ms": 621,
+    "rows": 504,
+    "sha256": "8481bbbdff54c2b7e9157609c49f290d8a8aa2145fe47b006a3bc8db2b7d751c",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 208,
+      "SnappyWordLoop$.shape": 209,
+      "SnappyWordLoop$.prefersWords": 231,
+      "SnappyLoop.copy16": 400,
+      "SnappyLoop.copy64": 402,
+      "SnappyLoop.runTags": 418,
+      "SnappyLoop.run": 429
+    }
+  },
+  {
+    "fork": 2,
+    "mode": "real",
+    "warm_ms": 32097,
+    "rows": 14164,
+    "sha256": "fe5f1240b6e48852b6bc7132fd288bebc5aa85cdc010df0e67ac18551ef02c49",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 1672,
+      "SnappyWordLoop$.shape": 1675,
+      "SnappyWordLoop$.prefersWords": 1683,
+      "SnappyLoop.copy16": 2707,
+      "SnappyLoop.copy64": 2710,
+      "SnappyLoop.run": 2736,
+      "SnappyLoop.runTags": 2772,
+      "SnappyWordLoop$.literal1Copy1": 2913,
+      "SnappyWordLoop$.literal1Copy2": 3029,
+      "SnappyWordLoop$.decode": 3108,
+      "SnappyWordLoop$.literal2Copy1": 3319,
+      "SnappyWordLoop$.literal2Copy2": 8664
+    }
+  },
+  {
+    "fork": 2,
+    "mode": "blocks",
+    "warm_ms": 636,
+    "rows": 504,
+    "sha256": "2cbea9cc079d20a729414f0da3d7c836e9f40ef474e797f8f852d775ede457a2",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 207,
+      "SnappyWordLoop$.shape": 208,
+      "SnappyWordLoop$.prefersWords": 232,
+      "SnappyLoop.copy16": 394,
+      "SnappyLoop.copy64": 396,
+      "SnappyLoop.run": 413,
+      "SnappyLoop.runTags": 424
+    }
+  },
+  {
+    "fork": 3,
+    "mode": "real",
+    "warm_ms": 29781,
+    "rows": 14164,
+    "sha256": "0a29bd5e0613d888ef8b0d3688ddeb92073c51aa0988aad43ad82954c564a628",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 1568,
+      "SnappyWordLoop$.shape": 1572,
+      "SnappyWordLoop$.prefersWords": 1579,
+      "SnappyLoop.copy16": 2552,
+      "SnappyLoop.copy64": 2554,
+      "SnappyLoop.runTags": 2578,
+      "SnappyLoop.run": 2609,
+      "SnappyWordLoop$.literal1Copy1": 2735,
+      "SnappyWordLoop$.literal1Copy2": 2837,
+      "SnappyWordLoop$.decode": 2901,
+      "SnappyWordLoop$.literal2Copy1": 3083,
+      "SnappyWordLoop$.literal2Copy2": 7793
+    }
+  },
+  {
+    "fork": 3,
+    "mode": "blocks",
+    "warm_ms": 566,
+    "rows": 504,
+    "sha256": "af0c26e2850878884763362fbbaef4e5f7943d75dc8ca8865f807458e636cc49",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 193,
+      "SnappyWordLoop$.shape": 193,
+      "SnappyWordLoop$.prefersWords": 215,
+      "SnappyLoop.copy16": 368,
+      "SnappyLoop.copy64": 370,
+      "SnappyLoop.runTags": 384,
+      "SnappyLoop.run": 393
+    }
+  },
+  {
+    "fork": 4,
+    "mode": "real",
+    "warm_ms": 30296,
+    "rows": 14164,
+    "sha256": "b2cac70179a5a175b633193a0d5f3bf67d5f9239da99735799dd9d774e0a3ae6",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 1575,
+      "SnappyWordLoop$.shape": 1579,
+      "SnappyWordLoop$.prefersWords": 1586,
+      "SnappyLoop.copy16": 2522,
+      "SnappyLoop.copy64": 2524,
+      "SnappyLoop.run": 2550,
+      "SnappyLoop.runTags": 2584,
+      "SnappyWordLoop$.literal1Copy1": 2707,
+      "SnappyWordLoop$.literal1Copy2": 2813,
+      "SnappyWordLoop$.decode": 2878,
+      "SnappyWordLoop$.literal2Copy1": 3071,
+      "SnappyWordLoop$.literal2Copy2": 8193
+    }
+  },
+  {
+    "fork": 4,
+    "mode": "blocks",
+    "warm_ms": 583,
+    "rows": 504,
+    "sha256": "d6efbf5a499dea4fee7bd0a58a0f9396c06ee598b05d987b4d65e7e7d4468477",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 194,
+      "SnappyWordLoop$.shape": 194,
+      "SnappyWordLoop$.prefersWords": 216,
+      "SnappyLoop.copy16": 372,
+      "SnappyLoop.copy64": 374,
+      "SnappyLoop.run": 390,
+      "SnappyLoop.runTags": 401
+    }
+  },
+  {
+    "fork": 5,
+    "mode": "real",
+    "warm_ms": 30056,
+    "rows": 14164,
+    "sha256": "46ed3ca034f8042b2d23121be7491bc73089f1e6b1e478ab5517e2966430fd36",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 1587,
+      "SnappyWordLoop$.shape": 1591,
+      "SnappyWordLoop$.prefersWords": 1598,
+      "SnappyLoop.copy16": 2577,
+      "SnappyLoop.copy64": 2579,
+      "SnappyLoop.runTags": 2604,
+      "SnappyLoop.run": 2634,
+      "SnappyWordLoop$.literal1Copy1": 2761,
+      "SnappyWordLoop$.literal1Copy2": 2867,
+      "SnappyWordLoop$.decode": 2937,
+      "SnappyWordLoop$.literal2Copy1": 3135,
+      "SnappyWordLoop$.literal2Copy2": 7865
+    }
+  },
+  {
+    "fork": 5,
+    "mode": "blocks",
+    "warm_ms": 573,
+    "rows": 504,
+    "sha256": "1738c912af3cd9a495500d5673ac0da9b0d684f4c13c1cbf2fb324a646c8192b",
+    "first_regular_c2_ms": {
+      "SnappyWordLoop$.inline$words": 189,
+      "SnappyWordLoop$.shape": 190,
+      "SnappyWordLoop$.prefersWords": 212,
+      "SnappyLoop.copy16": 366,
+      "SnappyLoop.copy64": 369,
+      "SnappyLoop.runTags": 385,
+      "SnappyLoop.run": 396
+    }
+  }
+]
