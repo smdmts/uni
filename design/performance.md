@@ -5,8 +5,8 @@ This page owns how to measure a performance change and the JVM, Native, and Scal
 ## Measuring
 
 - Compare in one process: add a variant case that runs the old path next to the new one (as `examples/parquet-bench` does), rather than timing builds of two revisions, which drift with machine load by more than a 10% change.
-- Warm the JIT for about 60 rounds; 20 rounds give misleading differences of ±10%. Check the machine's load (`uptime`) before timing, and report minimums of interleaved runs.
-- C2 inlines a method below 325 bytecodes in some JVMs and not others, so one JVM can show a 1.8x difference with a normal-looking median. Repeat a final benchmark in 6 or more JVMs, confirm with `-XX:CompileCommand=dontinline`, and include synthetic inputs as well as TPC data.
+- Warm the JIT for about 60 rounds; 20 rounds give misleading differences of ±10%. Check the machine's load (`uptime`) before timing, alternate the variants' order, and report the median of the ratios paired within each JVM with their range.
+- C2 inlines a hot method of up to 325 bytecodes (`FreqInlineSize`) in some JVMs and not others, so one JVM can show a 1.8x difference with a normal-looking median. Repeat a final benchmark in 6 or more JVMs, confirm with `-XX:CompileCommand=dontinline`, and include synthetic inputs as well as TPC data.
 - Benchmark Rx and other concurrent code with several threads on unrelated objects, each built on its own thread: a single-threaded run hides contention, and objects allocated together share cache lines.
 - On macOS, record hardware counters with `xcrun xctrace record --template 'CPU Counters' --launch -- <command>`. Export per-thread metrics with `xcrun xctrace export --input <trace> --xpath '//table[@schema="CounterMetricByThread"]'`.
 - Check a suspected bottleneck by timing the loop with and without that operation in the same JVM.
