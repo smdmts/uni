@@ -75,7 +75,10 @@ private[codec] object SnappyWordLoop:
 
   def startsWithPair(src: Array[Byte], start: Int, end: Int): Boolean =
     val word = read(src, start)
-    if shape(word) != 0 then
+    // The first eight-byte value may start with a longer literal than the following values.
+    if shape(word) != 0 || matches(word, 3, 1) || matches(word, 3, 2) || matches(word, 4, 1) ||
+      matches(word, 4, 2)
+    then
       true
     else if (word & 3) == 0 then
       val code  = (word.toInt & 0xff) >>> 2
@@ -260,9 +263,14 @@ private[codec] object SnappyWordLoop:
   ): Long = decodeRun(src, ip, end, out, op, limit, 2, 2)
 
   def decode(src: Array[Byte], start: Int, end: Int, out: Array[Byte], limit: Int): Long =
-    var ip     = start
-    var op     = 0
-    var misses = 0
+    var ip = start
+    var op = 0
+    // Allow eight extra misses while a short dictionary builds its first usable history.
+    var misses =
+      if limit <= SnappyLoop.SMALL_PAGE_BYTES then
+        -MaxMisses
+      else
+        0
     while ip <= end - 8 && op <= limit - 8 do
       val batch =
         shape(read(src, ip)) match

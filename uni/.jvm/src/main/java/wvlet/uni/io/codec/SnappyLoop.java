@@ -5,6 +5,7 @@ import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
 
 final class SnappyLoop {
+  static final int SMALL_PAGE_BYTES = 4096;
   static final int MIN_SAMPLE_BYTES = 192;
 
   private static final VarHandle LONGS =
@@ -48,7 +49,7 @@ final class SnappyLoop {
   private SnappyLoop() {}
 
   static boolean useFastLoop(byte[] src, int start, int end, byte[] out, int outputSize) {
-    if (outputSize > 4096) {
+    if (outputSize > SMALL_PAGE_BYTES) {
       return true;
     }
     int length = end - start;

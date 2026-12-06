@@ -191,6 +191,33 @@ class SnappyWordLoopTest extends UniTest:
       out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
   }
 
+  test("small dictionaries can build history before a run of word pairs") {
+    for
+      literal <- 1 to 4;
+      kind    <- 1 to 2
+    do
+      val value     = Array.tabulate[Byte](literal)(_.toByte)
+      val len       = 8 - literal
+      val firstCopy =
+        if kind == 1 then
+          Array[Byte]((((len - 4) << 2) | 1).toByte, 1)
+        else
+          Array[Byte]((((len - 1) << 2) | 2).toByte, 1, 0)
+      val ordinary = Array[Byte](46, 8, 0)
+      val tags     =
+        Array(((literal - 1) << 2).toByte) ++ value ++ firstCopy ++
+          Array.fill(6)(ordinary).flatten ++ Array.fill(80)(pair).flatten
+      val size  = 8 + 6 * 12 + 80 * 8
+      val frame = Array(((size & 127) | 128).toByte, (size >>> 7).toByte) ++ tags
+      val out   = Array.ofDim[Byte](size)
+      SnappyLoop.useFastLoop(tags, 0, tags.length, out, size) shouldBe true
+      SnappyWordLoop.prefersWords(tags, 0, tags.length) shouldBe true
+      val cursor = SnappyWordLoop.decode(tags, 0, tags.length, out, size)
+      (cursor.toInt >= size - 8) shouldBe true
+      Snappy.decodeInto(frame, 0, frame.length, out, size)
+      out.toSeq shouldBe org.xerial.snappy.Snappy.uncompress(frame).toSeq
+  }
+
   test("the small-page prefix check stays inside the declared input") {
     val out   = Array.ofDim[Byte](4096)
     val bytes = Array.fill[Byte](256)(0)
