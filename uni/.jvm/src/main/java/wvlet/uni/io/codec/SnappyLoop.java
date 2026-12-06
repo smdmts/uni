@@ -15,6 +15,9 @@ final class SnappyLoop {
   // A copy sends the unused 8-byte literal store to op + 64, inside the remaining output.
   private static final int OUTPUT_MARGIN = 72;
   private static final int LONG_MOVE = 64;
+  // Smaller pages skip the selector: its scan slows text pages, and word-shaped pages that small
+  // give up the word loop's gain.
+  private static final int WORD_MIN_OUTPUT = 4096;
 
   // Bits 3-5 hold the input length, 6 flags a copy, and 8-10 hold the high offset bits.
   // Bits 11-15 hold the output length and 16-31 mask the offset bytes following the tag.
@@ -54,7 +57,8 @@ final class SnappyLoop {
 
   /** Returns the first unconsumed tag's input position (high 32 bits) and output position (low 32). */
   static long run(byte[] src, int ip, int end, byte[] out, int op, int limit) {
-    if (op == 0 && src != out && SnappyWordLoop.prefersWords(src, ip, end)) {
+    if (op == 0 && limit >= WORD_MIN_OUTPUT && src != out
+        && SnappyWordLoop.prefersWords(src, ip, end)) {
       return SnappyWordLoop.decode(src, ip, end, out, limit);
     }
     return runTags(src, ip, end, out, op, limit);

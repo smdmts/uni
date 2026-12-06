@@ -44,11 +44,14 @@ private[codec] object SnappyWordLoop:
       inline offsetBytes: Int
   ): Boolean = (word & tagMask(literalBytes, offsetBytes)) == tagBits(literalBytes, offsetBytes)
 
-  private inline val Literal1Copy1        = 1
-  private inline val Literal1Copy2        = 2
-  private inline val Literal2Copy1        = 3
-  private inline val Literal2Copy2        = 4
-  private inline val MaxConsecutiveMisses = 8
+  private inline val Literal1Copy1 = 1
+  private inline val Literal1Copy2 = 2
+  private inline val Literal2Copy1 = 3
+  private inline val Literal2Copy2 = 4
+  private inline val MaxMisses     = 8
+  // Only a run of two pairs or more clears the misses: with one pair between misses, a page
+  // decodes slower here, where each miss is checked byte by byte, than in the general loop.
+  private inline val ResetRunBytes = 16
 
   private def shape(word: Long): Int =
     if matches(word, 1, 1) then
@@ -95,6 +98,11 @@ private[codec] object SnappyWordLoop:
       else
         run = 0
         tags += 1
+        // Past 25 other tags the 80% share is out of reach, and a 24-pair run that starts after
+        // 12 of them seldom pays for the rest of this scan.
+        val others = tags - pairedTags
+        if others > 25 || (others > 12 && longest < 24) then
+          return false
         val tag  = word.toInt & 0xff
         val kind = tag & 3
         if kind != 0 then
@@ -232,9 +240,9 @@ private[codec] object SnappyWordLoop:
   ): Long = decodeRun(src, ip, end, out, op, limit, 2, 2)
 
   def decode(src: Array[Byte], start: Int, end: Int, out: Array[Byte], limit: Int): Long =
-    var ip                = start
-    var op                = 0
-    var consecutiveMisses = 0
+    var ip     = start
+    var op     = 0
+    var misses = 0
     while ip <= end - 8 && op <= limit - 8 do
       val batch =
         shape(read(src, ip)) match
@@ -250,15 +258,18 @@ private[codec] object SnappyWordLoop:
             state(ip, op)
       val next =
         if batch.toInt == op then
-          consecutiveMisses += 1
-          if consecutiveMisses == MaxConsecutiveMisses then
+          misses += 1
+          if misses == MaxMisses then
             return batch
           Snappy.checkedTag(src, ip, end, out, op, limit)
         else
-          consecutiveMisses = 0
+          if batch.toInt - op >= ResetRunBytes then
+            misses = 0
           batch
       ip = (next >>> 32).toInt
       op = next.toInt
     state(ip, op)
+
+  end decode
 
 end SnappyWordLoop

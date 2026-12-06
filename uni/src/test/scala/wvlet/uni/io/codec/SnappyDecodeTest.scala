@@ -130,7 +130,8 @@ class SnappyDecodeTest extends UniTest:
       literalBytes <- 1 to 2
       form         <- 1 to 2
     do
-      val s   = TagStream().literal(2304)
+      // The JVM tries its word-pair loop on pages of 4 KiB or more
+      val s   = TagStream().literal(4096)
       val far =
         if form == 1 then
           513
@@ -153,7 +154,7 @@ class SnappyDecodeTest extends UniTest:
 
   test("rejects an invalid copy inside a run of eight-byte pairs") {
     for lane <- 0 until 4 do
-      val s = TagStream().literal(256)
+      val s = TagStream().literal(4096)
       for _ <- 0 until 72 + lane do
         s.literal(2).copy(128, 6, 1)
       s.literal(2).raw(Array[Byte](9, 0), 6).literal(80)
@@ -165,14 +166,36 @@ class SnappyDecodeTest extends UniTest:
   }
 
   test("a trailing word pair cannot use offset bytes beyond the input slice") {
-    val s = TagStream().literal(256)
+    val s = TagStream().literal(4096)
     for _ <- 0 until 80 do
       s.literal(1).copy(160, 7, 2)
     val c = s.bytes
-    val e = intercept[CodecException] {
-      Snappy.decode(c, 0, c.length - 1, s.out.length)
-    }
-    e.getMessage shouldContain "input ends early"
+    // The slice ends one byte early, at the end of the array and inside a longer one
+    for array <- Seq(c, c ++ Array.fill[Byte](32)(0)) do
+      val e = intercept[CodecException] {
+        Snappy.decode(array, 0, c.length - 1, s.out.length)
+      }
+      e.getMessage shouldContain "input ends early"
+  }
+
+  test("eight-byte pairs may copy from output 0, and bytes past the slice are ignored") {
+    for literalBytes <- 1 to 2 do
+      val s = TagStream().literal(4096)
+      for _ <- 0 until 40 do
+        s.literal(literalBytes).copy(512, 8 - literalBytes, 2)
+      // The eight bytes aligned with each copy's output start at 0, then before the output. Three
+      // pairs after each keep the next at the head of a group of four until one is rejected.
+      for before <- 0 to literalBytes do
+        s.literal(literalBytes)
+        s.copy(s.out.length - literalBytes + before, 8 - literalBytes, 2)
+        for _ <- 0 until 3 do
+          s.literal(literalBytes).copy(512, 8 - literalBytes, 2)
+      for _ <- 0 until 40 do
+        s.literal(literalBytes).copy(512, 8 - literalBytes, 2)
+      val c = s.bytes
+      Snappy.decode(c, 0, c.length, s.out.length).toSeq shouldBe s.out.toSeq
+      val padded = c ++ c.takeRight(4 * (4 + literalBytes))
+      Snappy.decode(padded, 0, c.length, s.out.length).toSeq shouldBe s.out.toSeq
   }
 
   test("random runs of short tags decode the same into a clean and a dirty buffer") {
