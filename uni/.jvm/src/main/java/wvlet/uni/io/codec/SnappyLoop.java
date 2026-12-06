@@ -71,13 +71,16 @@ final class SnappyLoop {
         && (limit <= SMALL_PAGE_BYTES || SnappyWordLoop.prefersWords(src, ip, end))) {
       return SnappyWordLoop.decode(src, ip, end, out, limit);
     }
+    if (ip > end - INPUT_MARGIN || op > limit - OUTPUT_MARGIN) {
+      return state(ip, op);
+    }
     return runTags(src, ip, end, out, op, limit);
   }
 
   private static long runTags(byte[] src, int ip, int end, byte[] out, int op, int limit) {
     final int ipLimit = end - INPUT_MARGIN;
     final int opLimit = limit - OUTPUT_MARGIN;
-    while (ip <= ipLimit && op <= opLimit) {
+    do {
       long lo = (long) LONGS.get(src, ip);
       long hi = (long) LONGS.get(src, ip + 8);
       long t = lo;
@@ -154,7 +157,7 @@ final class SnappyLoop {
       copy64(from, fp, out, op);
       ip = next;
       op += len;
-    }
+    } while (ip <= ipLimit && op <= opLimit);
     return state(ip, op);
   }
 
