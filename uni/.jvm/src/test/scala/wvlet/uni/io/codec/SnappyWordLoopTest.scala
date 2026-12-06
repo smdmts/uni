@@ -148,9 +148,9 @@ class SnappyWordLoopTest extends UniTest:
     selects(Array.fill(24)(pair).flatten, alternating(40)) shouldBe true
   }
 
-  test("on pages under 4 KiB the general loop still runs up to its margins") {
+  test("the general loop consumes a tag at its input and output margins") {
     // 8-byte copies at offset 8, two input bytes each
-    val size                       = 1000
+    val size                       = 8192
     val tags                       = Array.fill(200)(Array[Byte](17, 8)).flatten
     def advances(ip: Int, op: Int) =
       val cursor = SnappyLoop.run(tags, ip, tags.length, new Array[Byte](size), op, size)
@@ -174,15 +174,18 @@ class SnappyWordLoopTest extends UniTest:
     SnappyWordLoop.prefersWords(tags ++ Array.fill[Byte](7)(0), 0, tags.length + 8) shouldBe false
   }
 
-  test("only pages of 4 KiB or more try the word loop") {
-    for size <- Seq(4095, 4096) do
+  test("uses the shared decoder through 4 KiB of output") {
+    for size <- Seq(4095, 4096, 4097) do
       val n    = size - 80 * 8
       val tags =
         Array[Byte](0xf4.toByte, (n - 1).toByte, ((n - 1) >>> 8).toByte) ++
           Array.tabulate[Byte](n)(_.toByte) ++ Array.fill(80)(pair).flatten
-      // The general loop returns at the long literal; the word loop decodes it and the pairs
-      val cursor = SnappyLoop.run(tags, 0, tags.length, new Array[Byte](size), 0, size)
-      (cursor.toInt > 0) shouldBe (size >= 4096)
+      val frame = Array(((size & 127) | 128).toByte, (size >>> 7).toByte) ++ tags
+      val out   = Array.fill[Byte](size + 16)(0x5a)
+      SnappyLoop.useFastLoop(size) shouldBe (size > 4096)
+      Snappy.decodeInto(frame, 0, frame.length, out, size)
+      out.take(size).toSeq shouldBe org.xerial.snappy.Snappy.uncompress(frame).toSeq
+      out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
   }
 
   test("only pages whose tags are shorter than their output try the word loop") {
