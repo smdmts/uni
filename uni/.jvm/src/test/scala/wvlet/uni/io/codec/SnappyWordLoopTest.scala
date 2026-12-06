@@ -11,11 +11,11 @@ class SnappyWordLoopTest extends UniTest:
   private val copy = Array[Byte](46, 32, 0)
 
   test("resume the general decoder when an eight-byte prefix gives way to ordinary copies") {
-    // Two pairs after each group of four copies pay for the copies and keep the word loop going
-    val shortBreak = Array.fill(4)(copy).flatten ++ pair ++ pair
+    // Two pairs after each group of three copies pay for the copies and keep the word loop going
+    val shortBreak = Array.fill(3)(copy).flatten ++ pair ++ pair
     val prefix     = seed ++ Array.fill(80)(pair).flatten ++ shortBreak ++ shortBreak
     val tags       = prefix ++ Array.fill(64)(copy).flatten
-    val prefixSize = 4096 + 80 * 8 + 2 * (4 * 12 + 16)
+    val prefixSize = 4096 + 80 * 8 + 2 * (3 * 12 + 16)
     val size       = prefixSize + 64 * 12
     val header     = Array(((size & 127) | 128).toByte, (size >>> 7).toByte)
     val frame      = header ++ tags
@@ -63,12 +63,13 @@ class SnappyWordLoopTest extends UniTest:
     out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
   }
 
-  test("more than two copies per pair end the word loop") {
-    // Seven copies and two pairs, repeated: the second group's fifth copy is the eighth miss
-    val shortBreak = Array.fill(7)(copy).flatten ++ pair ++ pair
+  test("two copies per pair end the word loop") {
+    // Four copies and two pairs, repeated: each group adds a miss, and the fifth group's fourth
+    // copy is the eighth
+    val shortBreak = Array.fill(4)(copy).flatten ++ pair ++ pair
     val prefix     = seed ++ Array.fill(80)(pair).flatten
     val tags       = prefix ++ Array.fill(40)(shortBreak).flatten
-    val size       = 4096 + 80 * 8 + 40 * (7 * 12 + 16)
+    val size       = 4096 + 80 * 8 + 40 * (4 * 12 + 16)
     val header     = Array(((size & 127) | 128).toByte, (size >>> 7).toByte)
     val frame      = header ++ tags
     val expected   = org.xerial.snappy.Snappy.uncompress(frame)
@@ -76,13 +77,35 @@ class SnappyWordLoopTest extends UniTest:
 
     SnappyWordLoop.prefersWords(tags, 0, tags.length) shouldBe true
     val cursor = SnappyWordLoop.decode(tags, 0, tags.length, out, size)
-    (cursor >>> 32).toInt shouldBe prefix.length + shortBreak.length + 4 * copy.length
-    cursor.toInt shouldBe 4096 + 80 * 8 + (7 * 12 + 16) + 4 * 12
+    (cursor >>> 32).toInt shouldBe prefix.length + 4 * shortBreak.length + 3 * copy.length
+    cursor.toInt shouldBe 4096 + 80 * 8 + 4 * (4 * 12 + 16) + 3 * 12
     out.take(cursor.toInt).toSeq shouldBe expected.take(cursor.toInt).toSeq
 
     Snappy.decodeInto(frame, 0, frame.length, out, size)
     out.take(size).toSeq shouldBe expected.toSeq
     out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
+  }
+
+  test("four pairs pay for seven copies") {
+    // Seven copies and four pairs, repeated, then copies: the eighth trailing copy ends the loop
+    val shortBreak = Array.fill(7)(copy).flatten ++ Array.fill(4)(pair).flatten
+    val prefix     = seed ++ Array.fill(80)(pair).flatten ++ Array.fill(20)(shortBreak).flatten
+    val tags       = prefix ++ Array.fill(16)(copy).flatten
+    val prefixSize = 4096 + 80 * 8 + 20 * (7 * 12 + 32)
+    val size       = prefixSize + 16 * 12
+    val header     = Array(((size & 127) | 128).toByte, (size >>> 7).toByte)
+    val frame      = header ++ tags
+    val expected   = org.xerial.snappy.Snappy.uncompress(frame)
+    val out        = Array.fill[Byte](size + 16)(0x5a)
+
+    SnappyWordLoop.prefersWords(tags, 0, tags.length) shouldBe true
+    val cursor = SnappyWordLoop.decode(tags, 0, tags.length, out, size)
+    (cursor >>> 32).toInt shouldBe prefix.length + 7 * copy.length
+    cursor.toInt shouldBe prefixSize + 7 * 12
+    out.take(cursor.toInt).toSeq shouldBe expected.take(cursor.toInt).toSeq
+
+    Snappy.decodeInto(frame, 0, frame.length, out, size)
+    out.take(size).toSeq shouldBe expected.toSeq
   }
 
   test("a 24-pair run selects a page only if it ends by tag 129, where the sample ends") {

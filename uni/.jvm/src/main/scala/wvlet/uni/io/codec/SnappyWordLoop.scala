@@ -49,8 +49,10 @@ private[codec] object SnappyWordLoop:
   private inline val Literal2Copy1 = 3
   private inline val Literal2Copy2 = 4
   private inline val MaxMisses     = 8
-  // A run of n >= 2 pairs pays for 2n misses, so pages with one pair between misses, or more than
-  // two misses per pair, return to the general loop, which decodes copies faster than checkedTag.
+  // A run of n >= 2 pairs pays for 2n - 1 misses, so pages with one pair between misses, or two
+  // misses per pair, return to the general loop, which decodes copies faster than checkedTag.
+  // Three misses per two pairs must not end the loop: SF1's ps_suppkey dictionaries have
+  // stretches of them before runs of hundreds of pairs.
   private inline val CreditRunBytes = 16
 
   private def shape(word: Long): Int =
@@ -268,7 +270,7 @@ private[codec] object SnappyWordLoop:
         else
           val bytes = batch.toInt - op
           if bytes >= CreditRunBytes then
-            misses = math.max(0, misses - (bytes >>> 2))
+            misses = math.max(0, misses + 1 - (bytes >>> 2))
           batch
       ip = (next >>> 32).toInt
       op = next.toInt
