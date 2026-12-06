@@ -55,8 +55,15 @@ final class SnappyLoop {
     return ((long) ip << 32) | op;
   }
 
-  /** Returns the first unconsumed tag's input position (high 32 bits) and output position (low 32). */
+  /**
+   * Returns the first unconsumed tag's input position (high 32 bits) and output position (low 32).
+   */
   static long run(byte[] src, int ip, int end, byte[] out, int op, int limit) {
+    // Near the end of a page runTags takes no tag, so a small page skips the call. Larger pages
+    // keep it: without these calls C2 compiles runTags' early exit as a trap that deoptimizes.
+    if (limit < WORD_MIN_OUTPUT && (ip > end - INPUT_MARGIN || op > limit - OUTPUT_MARGIN)) {
+      return state(ip, op);
+    }
     if (op == 0 && limit >= WORD_MIN_OUTPUT && src != out
         && SnappyWordLoop.prefersWords(src, ip, end)) {
       return SnappyWordLoop.decode(src, ip, end, out, limit);

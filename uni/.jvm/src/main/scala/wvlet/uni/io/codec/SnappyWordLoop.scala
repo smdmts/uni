@@ -49,9 +49,9 @@ private[codec] object SnappyWordLoop:
   private inline val Literal2Copy1 = 3
   private inline val Literal2Copy2 = 4
   private inline val MaxMisses     = 8
-  // Only a run of two pairs or more clears the misses: with one pair between misses, a page
-  // decodes slower here, where each miss is checked byte by byte, than in the general loop.
-  private inline val ResetRunBytes = 16
+  // A run of n >= 2 pairs pays for 2n misses, so pages with one pair between misses, or more than
+  // two misses per pair, return to the general loop, which decodes copies faster than checkedTag.
+  private inline val CreditRunBytes = 16
 
   private def shape(word: Long): Int =
     if matches(word, 1, 1) then
@@ -82,6 +82,9 @@ private[codec] object SnappyWordLoop:
           if current == previous then
             run + 1
           else
+            // A new run of n pairs ends at tag tags + 2n <= 129: past tag 81, n < 24
+            if longest < 24 && tags > 81 then
+              return false
             1
         longest = math.max(longest, run)
         pairedTags += 2
@@ -101,7 +104,7 @@ private[codec] object SnappyWordLoop:
         // Past 25 other tags the 80% share is out of reach, and a 24-pair run that starts after
         // 12 of them seldom pays for the rest of this scan.
         val others = tags - pairedTags
-        if others > 25 || (others > 12 && longest < 24) then
+        if others > 25 || (longest < 24 && (others > 12 || tags > 81)) then
           return false
         val tag  = word.toInt & 0xff
         val kind = tag & 3
@@ -263,8 +266,9 @@ private[codec] object SnappyWordLoop:
             return batch
           Snappy.checkedTag(src, ip, end, out, op, limit)
         else
-          if batch.toInt - op >= ResetRunBytes then
-            misses = 0
+          val bytes = batch.toInt - op
+          if bytes >= CreditRunBytes then
+            misses = math.max(0, misses - (bytes >>> 2))
           batch
       ip = (next >>> 32).toInt
       op = next.toInt

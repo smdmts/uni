@@ -11,11 +11,11 @@ class SnappyWordLoopTest extends UniTest:
   private val copy = Array[Byte](46, 32, 0)
 
   test("resume the general decoder when an eight-byte prefix gives way to ordinary copies") {
-    // Two pairs after each group of seven copies keep the word loop going
-    val shortBreak = Array.fill(7)(copy).flatten ++ pair ++ pair
+    // Two pairs after each group of four copies pay for the copies and keep the word loop going
+    val shortBreak = Array.fill(4)(copy).flatten ++ pair ++ pair
     val prefix     = seed ++ Array.fill(80)(pair).flatten ++ shortBreak ++ shortBreak
     val tags       = prefix ++ Array.fill(64)(copy).flatten
-    val prefixSize = 4096 + 80 * 8 + 2 * (7 * 12 + 16)
+    val prefixSize = 4096 + 80 * 8 + 2 * (4 * 12 + 16)
     val size       = prefixSize + 64 * 12
     val header     = Array(((size & 127) | 128).toByte, (size >>> 7).toByte)
     val frame      = header ++ tags
@@ -61,6 +61,79 @@ class SnappyWordLoopTest extends UniTest:
     Snappy.decodeInto(frame, 0, frame.length, out, size)
     out.take(size).toSeq shouldBe expected.toSeq
     out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
+  }
+
+  test("more than two copies per pair end the word loop") {
+    // Seven copies and two pairs, repeated: the second group's fifth copy is the eighth miss
+    val shortBreak = Array.fill(7)(copy).flatten ++ pair ++ pair
+    val prefix     = seed ++ Array.fill(80)(pair).flatten
+    val tags       = prefix ++ Array.fill(40)(shortBreak).flatten
+    val size       = 4096 + 80 * 8 + 40 * (7 * 12 + 16)
+    val header     = Array(((size & 127) | 128).toByte, (size >>> 7).toByte)
+    val frame      = header ++ tags
+    val expected   = org.xerial.snappy.Snappy.uncompress(frame)
+    val out        = Array.fill[Byte](size + 16)(0x5a)
+
+    SnappyWordLoop.prefersWords(tags, 0, tags.length) shouldBe true
+    val cursor = SnappyWordLoop.decode(tags, 0, tags.length, out, size)
+    (cursor >>> 32).toInt shouldBe prefix.length + shortBreak.length + 4 * copy.length
+    cursor.toInt shouldBe 4096 + 80 * 8 + (7 * 12 + 16) + 4 * 12
+    out.take(cursor.toInt).toSeq shouldBe expected.take(cursor.toInt).toSeq
+
+    Snappy.decodeInto(frame, 0, frame.length, out, size)
+    out.take(size).toSeq shouldBe expected.toSeq
+    out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
+  }
+
+  test("a 24-pair run selects a page only if it ends by tag 129, where the sample ends") {
+    // Pairs of two shapes, alternating, then a run of one shape. The seed is tag 1, so a run that
+    // starts after k alternating pairs ends at tag 1 + 2 * k + 48.
+    val other           = Array[Byte](0, 17, 13, 64)
+    def selects(k: Int) =
+      val alternating =
+        Seq.tabulate(k)(i =>
+          if (k - 1 - i) % 2 == 0 then
+            other
+          else
+            pair
+        )
+      val tags = seed ++ alternating.flatten ++ Array.fill(64)(pair).flatten
+      SnappyWordLoop.prefersWords(tags, 0, tags.length)
+    selects(40) shouldBe true
+    selects(41) shouldBe false
+  }
+
+  test("past tag 81 the selector stops only when no 24-pair run can still end in the sample") {
+    val other               = Array[Byte](0, 17, 13, 64)
+    def alternating(k: Int) =
+      Array
+        .tabulate(k)(i =>
+          if i % 2 == 0 then
+            other
+          else
+            pair
+        )
+        .flatten
+    def selects(parts: Array[Byte]*) =
+      val tags = seed ++ parts.flatten
+      SnappyWordLoop.prefersWords(tags, 0, tags.length)
+    val run = Array.fill(64)(pair).flatten
+    // Other tags 80 and 81, then a run from tag 82 to 129; with a third, the run starts at 83
+    selects(alternating(39), copy, copy, run) shouldBe true
+    selects(alternating(39), copy, copy, copy, run) shouldBe false
+    // A 24-pair run found early keeps the page when new runs start after tag 81
+    selects(Array.fill(24)(pair).flatten, alternating(40)) shouldBe true
+  }
+
+  test("on pages under 4 KiB the general loop still runs up to its margins") {
+    // 8-byte copies at offset 8, two input bytes each
+    val size                       = 1000
+    val tags                       = Array.fill(200)(Array[Byte](17, 8)).flatten
+    def advances(ip: Int, op: Int) =
+      val cursor = SnappyLoop.run(tags, ip, tags.length, new Array[Byte](size), op, size)
+      (cursor >>> 32).toInt > ip
+    advances(tags.length - 24, 100) shouldBe true
+    advances(0, size - 72) shouldBe true
   }
 
   test("the selector gives up at 13 other tags before a 24-pair run, or at 26 in all") {
