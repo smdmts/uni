@@ -95,7 +95,15 @@ public class SmallPages extends Distribution {
         System.err.printf("Warm-up complete at %d ms%n", ManagementFactory.getRuntimeMXBean().getUptime());
         try (var csv=new PrintWriter(args[1]+"-"+fork+".csv")) {
             csv.println("kind,fork,round,name,band,pages,unused,bytes,reps,version,position,wall_ns,cpu_ns");
-            measure(csv,args[1],groups,fork,isBlock ? 6 : 2,isBlock ? 2097152 : 524288,1);
+            if (isBlock) {
+                measure(csv,"blocks",groups,fork,6,2097152,1);
+            } else {
+                for (String band : List.of("under4K","under64K","64Kplus")) {
+                    var subset=groups.stream().filter(g -> g.route().equals(band)).toList();
+                    boolean large=band.equals("64Kplus");
+                    measure(csv,"real",subset,fork,large ? 2 : 6,large ? 524288 : 8388608,1);
+                }
+            }
             measure(csv,"sample",sample,fork,6,131072,2);
         }
     }

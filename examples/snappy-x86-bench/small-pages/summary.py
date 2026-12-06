@@ -37,7 +37,7 @@ def summarize(directory):
     samples=[k for k in keys if k[0]=='sample']
     assert len(blocks)==28 and len(samples)==768 and sum(counts[k][0] for k in tables)==24630
     for key, values in groups.items():
-        rounds=2 if key[0]=='real' else 6
+        rounds=2 if key[0]=='real' and key[2]=='64Kplus' else 6
         assert set(values)=={(f,v) for f in range(7) for v in VERSIONS}
         assert all(len(l)==rounds for l in values.values())
     sampled={k:pool([k]) for k in samples}
@@ -49,7 +49,8 @@ def summarize(directory):
             result[v]={'median':median(ds), 'below_-5':sum(d < -5 for d in ds),
                        'within_5':sum(-5 <= d <= 5 for d in ds),'above_5':sum(d > 5 for d in ds)}
         return result
-    return dict(all=pool(tables),band={b:pool(k for k in tables if k[2]==b) for b in bands},
+    promo=[k for k in samples if k[1].startswith('store_sales.ss_promo_sk@') and k[2]=='under4K']
+    return dict(all=pool(tables), promo_sample=pool(promo) if promo else None, band={b:pool(k for k in tables if k[2]==b) for b in bands},
                 table={t:pool(k for k in tables if k[1]==t) for t in sorted({k[1] for k in tables})},
                 sample_by_band={b:sample_stats([k for k in samples if k[2]==b]) for b in bands},
                 sample=sample_stats(samples),blocks={k[1]:pool([k]) for k in blocks})

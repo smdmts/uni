@@ -40,7 +40,7 @@ jobs:
       - name: Compile the candidate
         run: |
           cd "$RUNNER_TEMP/build/source"
-          git checkout --detach 9e93d183f3402bca3f302b7780a047a67427e6ff
+          git checkout --detach 2c22ea82946bd4ae97ed23f1e424de14a0eb339e
           ./sbt -batch -sbt-jar "$RUNNER_TEMP/launcher.jar" -J-Xmx4g uniJVM/compile
           jar cf "$RUNNER_TEMP/build/candidate.jar" -C target/out/jvm/scala-3.9.0/uni/classes .
       - name: Generate TPC-H and TPC-DS SF10
