@@ -174,7 +174,7 @@ class SnappyWordLoopTest extends UniTest:
     SnappyWordLoop.prefersWords(tags ++ Array.fill[Byte](7)(0), 0, tags.length + 8) shouldBe false
   }
 
-  test("uses the shared decoder through 4 KiB of output") {
+  test("small pages try the word loop when pairs follow their initial literal") {
     for size <- Seq(4095, 4096, 4097) do
       val n    = size - 80 * 8
       val tags =
@@ -182,10 +182,30 @@ class SnappyWordLoopTest extends UniTest:
           Array.tabulate[Byte](n)(_.toByte) ++ Array.fill(80)(pair).flatten
       val frame = Array(((size & 127) | 128).toByte, (size >>> 7).toByte) ++ tags
       val out   = Array.fill[Byte](size + 16)(0x5a)
-      SnappyLoop.useFastLoop(size) shouldBe (size > 4096)
+      SnappyLoop.useFastLoop(tags, 0, tags.length, out, size) shouldBe true
+      val literals = Array.fill[Byte](size / 2)(0)
+      SnappyLoop.useFastLoop(literals, 0, literals.length, out, size) shouldBe (size > 4096)
+      SnappyLoop.useFastLoop(tags, 0, tags.length, tags, size) shouldBe (size > 4096)
       Snappy.decodeInto(frame, 0, frame.length, out, size)
       out.take(size).toSeq shouldBe org.xerial.snappy.Snappy.uncompress(frame).toSeq
       out.drop(size).toSeq shouldBe Seq.fill(16)(0x5a.toByte)
+  }
+
+  test("the small-page prefix check stays inside the declared input") {
+    val out   = Array.ofDim[Byte](4096)
+    val bytes = Array.fill[Byte](256)(0)
+    pair.copyToArray(bytes)
+    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe true
+    SnappyLoop.useFastLoop(bytes, 0, 191, out, out.length) shouldBe false
+    bytes(0) = 0xf0.toByte
+    bytes(1) = 181.toByte
+    pair.copyToArray(bytes, 184)
+    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe true
+    bytes(1) = 182.toByte
+    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe false
+    java.util.Arrays.fill(bytes, 0, 5, 0xff.toByte)
+    bytes(0) = 0xfc.toByte
+    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe false
   }
 
   test("only pages whose tags are shorter than their output try the word loop") {

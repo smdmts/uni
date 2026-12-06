@@ -102,7 +102,7 @@ private[uni] object Snappy:
     var ip  = checkPreamble(src, offset, end, expectedSize)
     var op  = 0
 
-    if SnappyLoop.useFastLoop(expectedSize) then
+    if SnappyLoop.useFastLoop(src, ip, end, out, expectedSize) then
       // The JVM's loop decodes the common tags; each tag it stops at is decoded here, with checks
       while ip < end do
         val st = SnappyLoop.run(src, ip, end, out, op, expectedSize)

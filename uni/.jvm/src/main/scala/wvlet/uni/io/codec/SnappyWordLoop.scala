@@ -67,8 +67,27 @@ private[codec] object SnappyWordLoop:
     else
       0
 
+  private inline def literalLength(word: Long, code: Int, extra: Int): Long =
+    if extra == 0 then
+      code + 1L
+    else
+      1L + ((word >>> 8) & ((1L << (8 * extra)) - 1))
+
+  def startsWithPair(src: Array[Byte], start: Int, end: Int): Boolean =
+    val word = read(src, start)
+    if shape(word) != 0 then
+      true
+    else if (word & 3) == 0 then
+      val code  = (word.toInt & 0xff) >>> 2
+      val extra = math.max(0, code - 59)
+      val data  = start + 1 + extra
+      val len   = literalLength(word, code, extra)
+      len <= end - data - 8 && shape(read(src, data + len.toInt)) != 0
+    else
+      false
+
   def prefersWords(src: Array[Byte], start: Int, end: Int): Boolean =
-    if end - start < 192 then
+    if end - start < SnappyLoop.MIN_SAMPLE_BYTES then
       return false
     var ip         = start
     var tags       = 0
@@ -120,11 +139,7 @@ private[codec] object SnappyWordLoop:
         else
           val code   = tag >>> 2
           val extra  = math.max(0, code - 59)
-          val length =
-            if extra == 0 then
-              code + 1L
-            else
-              1L + ((word >>> 8) & ((1L << (8 * extra)) - 1))
+          val length = literalLength(word, code, extra)
           if length > end - ip - 1 - extra then
             return false
           ip += 1 + extra + length.toInt

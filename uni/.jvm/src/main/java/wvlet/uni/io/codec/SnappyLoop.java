@@ -5,6 +5,8 @@ import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
 
 final class SnappyLoop {
+  static final int MIN_SAMPLE_BYTES = 192;
+
   private static final VarHandle LONGS =
       MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
 
@@ -45,8 +47,13 @@ final class SnappyLoop {
 
   private SnappyLoop() {}
 
-  static boolean useFastLoop(int outputSize) {
-    return outputSize > 4096;
+  static boolean useFastLoop(byte[] src, int start, int end, byte[] out, int outputSize) {
+    if (outputSize > 4096) {
+      return true;
+    }
+    int length = end - start;
+    return length >= MIN_SAMPLE_BYTES && length < outputSize && src != out
+        && SnappyWordLoop.startsWithPair(src, start, end);
   }
 
   private static long state(int ip, int op) {
