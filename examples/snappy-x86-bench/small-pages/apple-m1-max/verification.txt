@@ -1,0 +1,8 @@
+JVM codec tests and cross-platform checks on fd3ade75
+[info] Total: 224 tests, 224 passed (2.58s)
+[info] Total: 11 tests, 11 passed (392ms)
+Native compile and JVM scalafmtCheckAll succeeded.
+passed 100000 valid, 100000 mutated (83044 rejected), 65536 boundary patterns; 32-byte guards checked
+24596 records, 17528 valid, 7068 rejected, 6149 disjoint slices sharing the output array
+2304 records, 768 valid, 1536 rejected, 576 disjoint slices sharing the output array
+PrefixBounds.lean checked by Lean 4.36.0.

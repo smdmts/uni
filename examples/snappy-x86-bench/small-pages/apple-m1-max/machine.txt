@@ -1,0 +1,5 @@
+Apple M1 Max (MacBookPro18,4), 8 performance cores and 2 efficiency cores, 64 GB RAM
+macOS 26.7.2, build 25G332, arm64
+OpenJDK Runtime Environment Homebrew (build 25.0.1)
+OpenJDK 64-Bit Server VM Homebrew (build 25.0.1, mixed mode, sharing)
+DuckDB 1.4.3
