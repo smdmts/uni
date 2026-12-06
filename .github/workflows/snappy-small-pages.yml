@@ -1,0 +1,61 @@
+name: Snappy small-page dispatch on x86-64
+on:
+  push:
+    branches: [test/snappy-adaptive-evidence]
+    paths:
+      - 'examples/snappy-x86-bench/small-pages/SmallPages.java'
+      - 'examples/snappy-x86-bench/small-pages/measure.py'
+      - '.github/workflows/snappy-small-pages.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25.0.1'
+      - name: Identify hardware and runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/result" "$RUNNER_TEMP/build"
+          test "$(uname -m)" = x86_64
+          { uname -a; lscpu; java -version; free -h; df -h .; } 2>&1 | tee "$RUNNER_TEMP/result/machine.log"
+      - name: Compile four pinned Uni revisions
+        run: |
+          fetch_jar() {
+            for mirror in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+              if curl -fsSL --retry 1 "$mirror/$1" -o "$2" && echo "$3  $2" | sha256sum -c -; then return 0; fi
+            done
+            return 1
+          }
+          fetch_jar org/scala-sbt/sbt-launch/2.1.2/sbt-launch-2.1.2.jar "$RUNNER_TEMP/launcher.jar" 0900d6414e608dfca28d185ccbc9f0f6add21be5767d1eae0b915c705174b6d0
+          fetch_jar org/scala-lang/scala-library/3.9.0/scala-library-3.9.0.jar "$RUNNER_TEMP/build/scala.jar" b844bf6fb3080c73df6b9c523b7a69b9ef4a980bb15e5c37c35443d1d0b0e0cd
+          SBT_LAUNCHER="$RUNNER_TEMP/launcher.jar" python3 examples/snappy-x86-bench/build.py "$RUNNER_TEMP/build"
+      - name: Compile the candidate
+        run: |
+          cd "$RUNNER_TEMP/build/source"
+          git checkout --detach af5a74c2c5abaaf9d1392df4f38195e1e536039c
+          ./sbt -batch -sbt-jar "$RUNNER_TEMP/launcher.jar" -J-Xmx4g uniJVM/compile
+          jar cf "$RUNNER_TEMP/build/candidate.jar" -C target/out/jvm/scala-3.9.0/uni/classes .
+      - name: Generate TPC-H and TPC-DS SF10
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install duckdb==1.4.3
+          "$RUNNER_TEMP/venv/bin/python" examples/snappy-x86-bench/data.py "$RUNNER_TEMP/data"
+      - name: Measure SF10 pages and text blocks
+        run: python3 examples/snappy-x86-bench/small-pages/measure.py "$RUNNER_TEMP/build" "$RUNNER_TEMP/build/candidate.jar" "$RUNNER_TEMP/data" "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snappy-small-pages
+          path: |
+            ${{ runner.temp }}/result/*.csv
+            ${{ runner.temp }}/result/*.log
+            ${{ runner.temp }}/result/*.xml
+          retention-days: 30
