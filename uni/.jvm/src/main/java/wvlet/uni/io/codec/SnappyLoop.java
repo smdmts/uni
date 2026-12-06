@@ -64,7 +64,9 @@ final class SnappyLoop {
     if (limit < WORD_MIN_OUTPUT && (ip > end - INPUT_MARGIN || op > limit - OUTPUT_MARGIN)) {
       return state(ip, op);
     }
-    if (op == 0 && limit >= WORD_MIN_OUTPUT && src != out
+    // Pages whose tags are no shorter than their output, such as all-literal dictionaries, hold
+    // too few pairs for the word loop, and C2 does not inline the selector to scan them cheaply.
+    if (op == 0 && limit >= WORD_MIN_OUTPUT && end - ip < limit && src != out
         && SnappyWordLoop.prefersWords(src, ip, end)) {
       return SnappyWordLoop.decode(src, ip, end, out, limit);
     }

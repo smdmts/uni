@@ -162,4 +162,22 @@ class SnappyWordLoopTest extends UniTest:
       (cursor.toInt > 0) shouldBe (size >= 4096)
   }
 
+  test("only pages whose tags are shorter than their output try the word loop") {
+    // A long literal, 80 pairs, then k one-byte copies with four offset bytes: each takes five
+    // input bytes for one output byte, so at k = 60 the tags outgrow the output
+    val n           = 3456
+    val farCopy     = Array[Byte](3, 8, 0, 0, 0)
+    def run(k: Int) =
+      val size = n + 80 * 8 + k
+      val tags =
+        Array[Byte](0xf4.toByte, (n - 1).toByte, ((n - 1) >>> 8).toByte) ++
+          Array.tabulate[Byte](n)(_.toByte) ++ Array.fill(80)(pair).flatten ++
+          Array.fill(k)(farCopy).flatten
+      SnappyWordLoop.prefersWords(tags, 0, tags.length) shouldBe true
+      (tags.length < size) shouldBe (k < 60)
+      SnappyLoop.run(tags, 0, tags.length, new Array[Byte](size), 0, size)
+    (run(59).toInt > 0) shouldBe true
+    run(60).toInt shouldBe 0
+  }
+
 end SnappyWordLoopTest
