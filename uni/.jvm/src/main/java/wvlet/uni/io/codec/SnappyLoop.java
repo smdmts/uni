@@ -54,7 +54,8 @@ final class SnappyLoop {
     }
     int length = end - start;
     return length >= MIN_SAMPLE_BYTES && length < outputSize && src != out
-        && SnappyWordLoop.startsWithPair(src, start, end);
+        && SnappyWordLoop.startsWithPair(src, start, end)
+        && SnappyWordLoop.prefersWords(src, start, end);
   }
 
   private static long state(int ip, int op) {
@@ -65,9 +66,9 @@ final class SnappyLoop {
    * Returns the first unconsumed tag's input position (high 32 bits) and output position (low 32).
    */
   static long run(byte[] src, int ip, int end, byte[] out, int op, int limit) {
-    // Pages whose tags are no shorter than their output, such as all-literal dictionaries, hold
-    // too few pairs for the word loop, and C2 does not inline the selector to scan them cheaply.
-    if (op == 0 && end - ip < limit && src != out && SnappyWordLoop.prefersWords(src, ip, end)) {
+    // useFastLoop has already sampled a small page before decodeInto calls run.
+    if (op == 0 && end - ip < limit && src != out
+        && (limit <= SMALL_PAGE_BYTES || SnappyWordLoop.prefersWords(src, ip, end))) {
       return SnappyWordLoop.decode(src, ip, end, out, limit);
     }
     return runTags(src, ip, end, out, op, limit);

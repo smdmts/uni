@@ -222,17 +222,29 @@ class SnappyWordLoopTest extends UniTest:
     val out   = Array.ofDim[Byte](4096)
     val bytes = Array.fill[Byte](256)(0)
     pair.copyToArray(bytes)
-    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe true
+    SnappyWordLoop.startsWithPair(bytes, 0, 192) shouldBe true
     SnappyLoop.useFastLoop(bytes, 0, 191, out, out.length) shouldBe false
     bytes(0) = 0xf0.toByte
     bytes(1) = 181.toByte
     pair.copyToArray(bytes, 184)
-    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe true
+    SnappyWordLoop.startsWithPair(bytes, 0, 192) shouldBe true
     bytes(1) = 182.toByte
-    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe false
+    SnappyWordLoop.startsWithPair(bytes, 0, 192) shouldBe false
     java.util.Arrays.fill(bytes, 0, 5, 0xff.toByte)
     bytes(0) = 0xfc.toByte
-    SnappyLoop.useFastLoop(bytes, 0, 192, out, out.length) shouldBe false
+    SnappyWordLoop.startsWithPair(bytes, 0, 192) shouldBe false
+  }
+
+  test("a single matching pair leaves a small page on the shared loop") {
+    val literal = Array[Byte](0xf0.toByte, 63) ++ Array.tabulate[Byte](64)(_.toByte)
+    val tags    = literal ++ pair ++ Array.fill(64)(copy).flatten
+    val size    = 64 + 8 + 64 * 12
+    val frame   = Array(((size & 127) | 128).toByte, (size >>> 7).toByte) ++ tags
+    val out     = Array.ofDim[Byte](size)
+    SnappyWordLoop.startsWithPair(tags, 0, tags.length) shouldBe true
+    SnappyLoop.useFastLoop(tags, 0, tags.length, out, size) shouldBe false
+    Snappy.decodeInto(frame, 0, frame.length, out, size)
+    out.toSeq shouldBe org.xerial.snappy.Snappy.uncompress(frame).toSeq
   }
 
   test("only pages whose tags are shorter than their output try the word loop") {
