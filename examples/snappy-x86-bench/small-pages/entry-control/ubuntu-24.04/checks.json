@@ -1,0 +1,451 @@
+[
+  {
+    "mode": "blocks",
+    "fork": 0,
+    "native_dispatch": false,
+    "warm_ms": 811,
+    "rows": 504,
+    "sha256": "1f984b1fe831d2fbb7981a17a9106eb28907a118b2eea246742eb5bce2ffc52f",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        353
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        382,
+        405,
+        543,
+        560,
+        614,
+        629
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        446
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        473
+      ],
+      "SnappyLoop.run (57 bytecodes)": [
+        513
+      ],
+      "SnappyLoop.run (82 bytecodes)": [
+        514
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        526
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 0,
+    "native_dispatch": false,
+    "warm_ms": 53746,
+    "rows": 14040,
+    "sha256": "a67a82e4e7001a4daa2db11cad310cb8b1aa0d4508865149c5d2f7a6a51b9f74",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        3687,
+        3782
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3725,
+        3804
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3759,
+        3828,
+        3843,
+        3860
+      ],
+      "SnappyLoop.run (57 bytecodes)": [
+        4731,
+        6475,
+        7838
+      ],
+      "SnappyLoop.run (82 bytecodes)": [
+        4735,
+        6477,
+        7840
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        5230
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        5237,
+        5245,
+        6895,
+        6901,
+        8070,
+        8076,
+        12850,
+        12864,
+        12912,
+        12921,
+        12999,
+        13009,
+        13908,
+        13920,
+        16041,
+        16052,
+        18699,
+        18710,
+        21213,
+        21227
+      ]
+    }
+  },
+  {
+    "mode": "blocks",
+    "fork": 1,
+    "native_dispatch": false,
+    "warm_ms": 726,
+    "rows": 504,
+    "sha256": "df469a37647dcecf563c796ac3d725e622d10216971fbd6bc75ec3b82db77ea7",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        347
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        387
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        418,
+        486
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        441,
+        458
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        490
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 1,
+    "native_dispatch": false,
+    "warm_ms": 37975,
+    "rows": 14040,
+    "sha256": "bd8c46b666a669bd374aaca906003550836bfe01ecd91b2328152fdbd3c852e0",
+    "regular_c2_ms": {
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3673,
+        3770
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3706,
+        3800,
+        3901
+      ],
+      "SnappyLoop.run (497 bytecodes)": [
+        3737,
+        3827
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        3940,
+        3955
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        3945
+      ]
+    }
+  },
+  {
+    "mode": "blocks",
+    "fork": 2,
+    "native_dispatch": false,
+    "warm_ms": 718,
+    "rows": 504,
+    "sha256": "c3c7664ee837f0323d4663d9cd540555aae713d88bbe150ea03e2de443333489",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        344
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        389,
+        483
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        416
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        439,
+        456
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        487
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 2,
+    "native_dispatch": false,
+    "warm_ms": 38023,
+    "rows": 14040,
+    "sha256": "e14637e9295d59dc31ac0f29a7a559699a9b2793d38d3744c43f347f57cc1c88",
+    "regular_c2_ms": {
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3685,
+        3785,
+        3943
+      ],
+      "SnappyLoop.run (497 bytecodes)": [
+        3717,
+        3812
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3749,
+        3839
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        3947
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        3958,
+        3968
+      ]
+    }
+  },
+  {
+    "mode": "blocks",
+    "fork": 3,
+    "native_dispatch": false,
+    "warm_ms": 716,
+    "rows": 504,
+    "sha256": "c92a35dbfbb8b2c8171aaa8826b9fc9de7f785516384ba43eed488a2402918cf",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        338
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        384
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        414,
+        481
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        436,
+        453
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        484
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 3,
+    "native_dispatch": false,
+    "warm_ms": 38094,
+    "rows": 14040,
+    "sha256": "4df673fa8ac3059b9b844190539885d9e6b50aec214077b491faa1a14d4e681b",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        3752,
+        3851
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3784,
+        3878
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3818,
+        3909,
+        4013
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        4024,
+        4036
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        4040
+      ]
+    }
+  },
+  {
+    "mode": "blocks",
+    "fork": 4,
+    "native_dispatch": false,
+    "warm_ms": 717,
+    "rows": 504,
+    "sha256": "ffedceb0db3b40eb832b5e2c5104df60e43930c43db992a1e7526db0bb61d5e1",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        345
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        384
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        415,
+        482
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        437,
+        454
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        485
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 4,
+    "native_dispatch": false,
+    "warm_ms": 38057,
+    "rows": 14040,
+    "sha256": "477038b3960c8d3854ffa31dd48c6db3c13b9419a2d87d26cd1c1415bcbd73a6",
+    "regular_c2_ms": {
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3708,
+        3806
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3742,
+        3836,
+        3938
+      ],
+      "SnappyLoop.run (497 bytecodes)": [
+        3773,
+        3863
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        3978,
+        3994
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        3984
+      ]
+    }
+  },
+  {
+    "mode": "blocks",
+    "fork": 5,
+    "native_dispatch": false,
+    "warm_ms": 719,
+    "rows": 504,
+    "sha256": "45e945701c36c852f3a32c7d4e6de9028edac53fb7ef547c12ca765d8cf81fd4",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        343
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        389,
+        484
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        416
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        439,
+        456
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        487
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 5,
+    "native_dispatch": false,
+    "warm_ms": 38107,
+    "rows": 14040,
+    "sha256": "61b54760bb77fe7545641668c87bda7c2e6f1e5d61802359c08ff8a47ac21ffa",
+    "regular_c2_ms": {
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3768,
+        3867,
+        4026
+      ],
+      "SnappyLoop.run (497 bytecodes)": [
+        3799,
+        3894
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3831,
+        3921
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        4029
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        4041,
+        4051
+      ]
+    }
+  },
+  {
+    "mode": "blocks",
+    "fork": 6,
+    "native_dispatch": false,
+    "warm_ms": 717,
+    "rows": 504,
+    "sha256": "2c07c472e22ff1c710ff5223fb2761f5d08fda2a61a05c9df9cd9518e873a036",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        337
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        384
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        415,
+        483
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        438,
+        455
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        487
+      ],
+      "SnappyLoop.run (57 bytecodes)": [
+        563
+      ],
+      "SnappyLoop.run (82 bytecodes)": [
+        564
+      ]
+    }
+  },
+  {
+    "mode": "real",
+    "fork": 6,
+    "native_dispatch": false,
+    "warm_ms": 38034,
+    "rows": 14040,
+    "sha256": "b3dbd6b5ae63bf9313707b5ce6a29ef69cd767934be284877fb5bcfb6228626c",
+    "regular_c2_ms": {
+      "SnappyLoop.run (497 bytecodes)": [
+        3658,
+        3756
+      ],
+      "SnappyLoop.runTags (497 bytecodes)": [
+        3689,
+        3782
+      ],
+      "SnappyLoop.runTags (494 bytecodes)": [
+        3723,
+        3812,
+        3914
+      ],
+      "Snappy$.decodeInto (618 bytecodes)": [
+        3925,
+        3935
+      ],
+      "Snappy$.decodeInto (188 bytecodes)": [
+        3939
+      ],
+      "SnappyLoop.run (82 bytecodes)": [
+        4147
+      ],
+      "SnappyLoop.run (57 bytecodes)": [
+        4153
+      ]
+    }
+  }
+]

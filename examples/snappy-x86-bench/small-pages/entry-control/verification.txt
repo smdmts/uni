@@ -1,0 +1,22 @@
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+passed 100000 valid, 100000 mutated (83044 rejected), 65536 boundary patterns; 32-byte guards checked
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+24596 records, 17528 valid, 7068 rejected, 6149 disjoint slices sharing the output array
+pr1: native dispatch false
+pr2: native dispatch false
+pr3: native dispatch false
+2304 records, 768 valid, 1536 rejected, 576 disjoint slices sharing the output array
+
+JVM codec tests, Scala.js Snappy tests, Scala Native compile, and JVM scalafmt check, in that order
+[info] Total: 224 tests, 224 passed (2.41s)
+[success] elapsed time: 50 s, cache 51%, 18 disk cache hits, 17 onsite tasks
+[info] Total: 11 tests, 11 passed (380ms)
+[success] elapsed time: 22 s, cache 92%, 25 disk cache hits, 2 onsite tasks
+[success] elapsed time: 25 s, cache 84%, 11 disk cache hits, 2 onsite tasks
+[success] elapsed time: 8 s, cache 100%, 5 disk cache hits
+
+M1 timed SnappyLoop.class equals the sbt build, SHA-256 18e7e09bfbb4cfff492d16e1325764da1224a1d498b16ed07d52ab49661afa8d
