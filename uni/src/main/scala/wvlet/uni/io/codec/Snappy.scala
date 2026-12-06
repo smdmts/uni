@@ -10,7 +10,9 @@ private[uni] object Snappy:
 
   /**
     * Decodes into `out(0)` to `out(expectedSize - 1)`, so a caller can reuse one buffer for many
-    * pages. `out` may be longer than `expectedSize`; bytes past it are left as they were.
+    * pages. `out` may be longer than `expectedSize`; bytes past it are left as they were. `out` may
+    * be `src` only if the input starts at or after `expectedSize`: the decoders write ahead of the
+    * output position, so they would overwrite input they have not read yet.
     *
     * On the JVM, this uses snappy-java when its native library loads. Otherwise it calls
     * [[decodeInto]].
@@ -54,7 +56,9 @@ private[uni] object Snappy:
       throw IndexOutOfBoundsException(
         s"Snappy: input range ${offset} + ${length} is outside an array of ${src.length} bytes"
       )
-    if expectedSize < 0 || out.length < expectedSize then
+    if expectedSize < 0 then
+      throw IllegalArgumentException(s"Snappy: the expected size ${expectedSize} is negative")
+    if out.length < expectedSize then
       throw IllegalArgumentException(
         s"Snappy: the output buffer holds ${out.length} bytes, fewer than ${expectedSize}"
       )
@@ -93,10 +97,7 @@ private[uni] object Snappy:
       out: Array[Byte],
       expectedSize: Int
   ): Unit =
-    if out.length < expectedSize then
-      throw IllegalArgumentException(
-        s"Snappy: the output buffer holds ${out.length} bytes, fewer than ${expectedSize}"
-      )
+    checkArgs(src, offset, length, out, expectedSize)
     val end = offset + length
     var ip  = checkPreamble(src, offset, end, expectedSize)
     var op  = 0

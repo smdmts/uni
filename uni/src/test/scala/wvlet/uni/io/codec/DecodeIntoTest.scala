@@ -46,9 +46,65 @@ class DecodeIntoTest extends UniTest:
     intercept[IllegalArgumentException] {
       Snappy.decompressInto(c, 0, c.length, new Array[Byte](999), 1000)
     }
+    // On the JVM decompressInto above runs snappy-java, which checks the buffer itself
+    val e = intercept[IllegalArgumentException] {
+      Snappy.decodeInto(c, 0, c.length, new Array[Byte](999), 1000)
+    }
+    e.getMessage shouldContain "fewer than 1000"
     val z = ZstdCompressor.compress(src, src.length)
     intercept[IllegalArgumentException] {
       Zstd.decompressInto(z, 0, z.length, new Array[Byte](999), 1000)
+    }
+  }
+
+  test("reject an input range outside the array, including sums past Int.MaxValue") {
+    // A word-shaped 8 KiB page: without the range check, decoding reads past the array
+    val src =
+      Array.tabulate[Byte](8192)(i =>
+        if i % 8 == 0 then
+          (i / 8).toByte
+        else
+          0
+      )
+    val c = SnappyCompressor.compress(src, src.length)
+    for (offset, length) <- Seq(
+        (1, c.length),
+        (0, c.length + 16),
+        (-1, c.length),
+        (0, -1),
+        (c.length + 1, 0),
+        (1, Int.MaxValue),
+        (Int.MaxValue, 1),
+        (Int.MinValue, 1),
+        // src.length - offset - length wraps around to a positive number
+        (Int.MaxValue, Int.MaxValue),
+        (c.length + 2, Int.MaxValue)
+      )
+    do
+      val e = intercept[IndexOutOfBoundsException] {
+        Snappy.decodeInto(c, offset, length, new Array[Byte](8192), 8192)
+      }
+      e.getMessage shouldContain "input range"
+  }
+
+  test("reject a negative expected size") {
+    val c = SnappyCompressor.compress(input(10), 10)
+    val e = intercept[IllegalArgumentException] {
+      Snappy.decodeInto(c, 0, c.length, dirty(10), -1)
+    }
+    e.getMessage shouldContain "is negative"
+  }
+
+  test("a bad input range is reported before a bad output size, and empty input is corrupt") {
+    val c = SnappyCompressor.compress(input(10), 10)
+    intercept[IndexOutOfBoundsException] {
+      Snappy.decodeInto(c, -1, c.length, dirty(10), -1)
+    }
+    intercept[IndexOutOfBoundsException] {
+      Snappy.decodeInto(c, -1, c.length, dirty(9), 10)
+    }
+    intercept[CodecException] {
+      Snappy.decodeInto(Array.emptyByteArray, 0, 0, Array.emptyByteArray, 0)
     }
   }
 
